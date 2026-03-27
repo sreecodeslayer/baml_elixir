@@ -84,6 +84,7 @@ fn parse_class_item<'a>(
     let iter = MapIterator::new(class_term).ok_or(Error::Term(Box::new("Invalid class map")))?;
     let mut class_name = None;
     let mut fields = None;
+    let mut description = None;
 
     for (key_term, value_term) in iter {
         let key = term_to_string(key_term)?;
@@ -93,6 +94,13 @@ fn parse_class_item<'a>(
             }
             "fields" => {
                 fields = Some(value_term);
+            }
+            "description" => {
+                // Treat `nil` as absence of description
+                if !(value_term.is_atom() && value_term.decode::<Atom>().ok() == Some(atom::nil()))
+                {
+                    description = Some(term_to_string(value_term)?);
+                }
             }
             _ => {}
         }
@@ -104,6 +112,11 @@ fn parse_class_item<'a>(
     // Create the class in the type builder
     let cls = builder.upsert_class(&class_name);
     let cls = cls.lock().unwrap();
+
+    // Add description if provided
+    if let Some(desc) = description {
+        cls.with_meta("description", baml_types::BamlValue::String(desc));
+    }
 
     if fields.is_list() {
         let field_list: Vec<Term> = fields.decode()?;

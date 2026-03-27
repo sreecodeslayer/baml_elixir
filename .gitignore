@@ -32,3 +32,5 @@ target/
 baml_client/
 baml_client.tmp
 /priv
+
+.envrc

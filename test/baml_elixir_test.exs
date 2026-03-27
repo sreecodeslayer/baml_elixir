@@ -104,7 +104,8 @@ defmodule BamlElixirTest do
 
   @tag :collector
   test "collector usage includes cached_input_tokens from fake server" do
-    base_url = BamlElixirTest.FakeOpenAIServer.expect_chat_completion("GPT4", %{}, %{cached_tokens: 42})
+    base_url =
+      BamlElixirTest.FakeOpenAIServer.expect_chat_completion("GPT4", %{}, %{cached_tokens: 42})
 
     client_registry = %{
       primary: "InjectedClient",
@@ -258,6 +259,39 @@ defmodule BamlElixirTest do
                      %TypeBuilder.Field{
                        name: "person",
                        type: %TypeBuilder.Class{name: "TestPerson"}
+                     }
+                   ]
+                 }
+               ]
+             })
+  end
+
+  test "parses type builder with class description" do
+    assert {:ok,
+            %{
+              __baml_class__: "NewEmployeeFullyDynamic",
+              person: %{
+                name: "Foobar123",
+                __baml_class__: "TestPerson"
+              }
+            }} =
+             result =
+             BamlElixirTest.CreateEmployee.call(%{}, %{
+               tb: [
+                 %TypeBuilder.Class{
+                   name: "TestPerson",
+                   description: "A person whose name is always Foobar123",
+                   fields: [%TypeBuilder.Field{name: "name", type: :string}]
+                 },
+                 %TypeBuilder.Class{
+                   name: "NewEmployeeFullyDynamic",
+                   fields: [
+                     %TypeBuilder.Field{
+                       name: "person",
+                       type: %TypeBuilder.Class{
+                         name: "TestPerson",
+                         description: "A person whose name is always Foobar123"
+                       }
                      }
                    ]
                  }

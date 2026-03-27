@@ -1,6 +1,6 @@
 defmodule BamlElixir.TypeBuilder do
   defmodule Class do
-    defstruct [:name, :fields]
+    defstruct [:name, :fields, :description]
   end
 
   defmodule Enum do
